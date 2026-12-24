@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>S.A.N.T.A. FAÇADE LAB — Sezione Facciata Natalizia</title>
+    <style>
+        /* =================================================================
+         * STILI GLOBALI BLUEPRINT / CAD (ZERO DIPENDENZE ESTERNE)
+         * ================================================================= */
+        :root {
+            --bg-dark: #071221;
+            --bg-panel: #0d1d33;
+            --bg-card: #081526;
+            --border-cad: rgba(56, 189, 248, 0.28);
+            --cyan: #38bdf8;
+            --ok: #22c55e;
+            --warn: #f59e0b;
+            --crit: #ef4444;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            background-image:
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(56, 189, 248, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.025) 1px, transparent 1px);
+            background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .app-wrap {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+        }
+
+        /* Header CAD */
+        header {
+            background: rgba(13, 29, 51, 0.92);
+            border: 1px solid var(--border-cad);
+            border-top: 3px solid var(--cyan);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            font-size: clamp(15px, 2.5vw, 20px);
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #fff;
+        }
+
+        .brand h1 span {
+            color: var(--cyan);
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+        }
+
+        .brand p {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        .badge-cad {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.14);
+            color: var(--ok);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            white-space: nowrap;
+        }
+
+        /* Navigazione 6 Moduli */
+        nav {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(56, 189, 248, 0.15);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        @media (min-width: 768px) {
+            nav { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 10px;
+            padding: 8px 6px;
+            color: #cbd5e1;
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .tab-btn:hover {
+            background: #132847;
+            border-color: rgba(56, 189, 248, 0.5);
+        }
+
+        .tab-btn.active {
+            background: rgba(56, 189, 248, 0.18);
+            border-color: var(--cyan);
+            color: #fff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Layout Principale: Canvas + Controlli */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            flex: 1;
+        }
+
+        @media (min-width: 960px) {
+            .main-grid {
+                grid-template-columns: 1.75fr 1fr;
+                align-items: start;
+            }
+        }
+
+        .panel {
+            background: rgba(13, 29, 51, 0.9);
+            border: 1px solid var(--border-cad);
+            border-radius: 14px;
+            padding: 12px;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38);
+        }
+
+        /* Viewport Canvas */
+        .canvas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .canvas-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .status-pill {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--ok);
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--ok);
+        }
+
+        .status-pill.crit {
+            border-color: var(--crit);
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+        }
+
+        .canvas-box {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            background: #06101e;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            overflow: hidden;
+            position: relative;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Pannello Controlli */
+        .ctrl-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ctrl-box-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--warn);
+            text-transform: uppercase;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .slider-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .slider-val {
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--cyan);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--cyan);
+            border: 2px solid var(--bg-dark);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+            cursor: pointer;
+        }
+
+        /* Barra Soglia / Meter */
+        .meter-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .meter-top {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .meter-top strong {
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 40%;
+            background: var(--ok);
+            transition: width 0.15s ease, background-color 0.2s ease;
+        }
+
+        .meter-limit-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #fff;
+            box-shadow: 0 0 4px #000;
+        }
+
+        .kpi-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .kpi-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-family: var(--font-mono);
+        }
+
+        .kpi-lbl {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-num {
+            font-size: 14px;
+            font-weight: 700;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #fff;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .action-btn:hover { filter: brightness(1.12); }
+        .action-btn:active { transform: scale(0.98); }
+
+        .action-btn.danger {
+            background: linear-gradient(135deg, #dc2626, #ea580c);
+            border-color: #f87171;
+        }
+
+        .hidden { display: none !important; }
+
+        footer {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--muted);
+            padding: 4px 0 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrap">
+        <!-- HEADER & 6 TAB -->
+        <header>
+            <div class="header-top">
+                <div class="brand">
+                    <div class="brand-icon">🏗️</div>
+                    <div>
+                        <h1>S.A.N.T.A. FAÇADE LAB <span>v26.12</span></h1>
+                        <p>Sezione Facciata Natalizia // Vetrocamera Tutta Altezza</p>
+                    </div>
+                </div>
+                <span class="badge-cad">EN 13830 • ZERO CDN</span>
+            </div>
+
+            <nav>
+                <button class="tab-btn active" onclick="setModule('strutturale')" id="tab-strutturale">❄️ Strutturale</button>
+                <button class="tab-btn" onclick="setModule('termico')" id="tab-termico">🌡️ Termico</button>
+                <button class="tab-btn" onclick="setModule('acustico')" id="tab-acustico">🔊 Acustico</button>
+                <button class="tab-btn" onclick="setModule('fuoco')" id="tab-fuoco">🔥 Fuoco</button>
+                <button class="tab-btn" onclick="setModule('sostenibilita')" id="tab-sostenibilita">🌱 Sostenibilità</button>
+                <button class="tab-btn" onclick="setModule('blast')" id="tab-blast">💥 Blast</button>
+            </nav>
+        </header>
+
+        <!-- AREA PRINCIPALE -->
+        <div class="main-grid">
+            <!-- VIEWPORT CANVAS 2D -->
+            <section class="panel">
+                <div class="canvas-header">
+                    <span class="canvas-title" id="canvas-mod-title">01 // STRUTTURALE: VENTO &amp; VETRO</span>
+                    <span class="status-pill" id="status-badge">OK — VERIFICATO</span>
+                </div>
+                <div class="canvas-box">
+                    <canvas id="scene-canvas"></canvas>
+                </div>
+            </section>
+
+            <!-- PANNELLO CONTROLLI -->
+            <aside class="panel ctrl-section">
+                <div class="ctrl-box-title" id="ctrl-title">🎛️ Parametri di Progetto</div>
+
+                <!-- 1. CONTROLLI STRUTTURALE -->
+                <div id="ctrl-strutturale" class="ctrl-group">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="st-wind">Carico Vento (Bufera)</label>
+                            <span class="slider-val" id="val-st-wind">1.0 kPa</span>
+                        </div>
+                        <input type="range" id="st-wind" min="0.4" max="3.5" step="0.1" value="1.0">
+                    </div>
+                    <div class="slider-group" style="margin-top:12px;">
+                        <div class="slider-head">
+                            <label for="st-thick">Spessore Lastra Vetro</label>
+                            <span class="slider-val" id="val-st-thick">8/16/8 mm</span>
+                        </div>
+                        <input type="range" id="st-thick" min="4" max="16" step="2" value="8">
+                    </div>
+                </div>
+
+                <!-- 2. CONTROLLI TERMICO -->
+                <div id="ctrl-termico" class="ctrl-group hidden">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="th-uval">Trasmittanza Vetro (U<sub>g</sub>)</label>
+                            <span class="slider-val" id="val-th-uval">1.1 W/m²K</span>
+                        </div>
+                        <input type="range" id="th-uval" min="0.5" max="5.8" step="0.1" value="1.1">
+                    </div>
+                </div>
+
+                <!-- 3. CONTROLLI ACUSTICO -->
+                <div id="ctrl-acustico" class="ctrl-group hidden">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="ac-db">Potenza Sonora Renna</label>
+                            <span class="slider-val" id="val-ac-db">82 dB</span>
+                        </div>
+                        <input type="range" id="ac-db" min="60" max="115" step="1" value="82">
+                    </div>
+                    <div class="slider-group" style="margin-top:12px;">
+                        <div class="slider-head">
+                            <label for="ac-thick">Spessore Lastra Vetro</label>
+                            <span class="slider-val" id="val-ac-thick">10/16/10 mm</span>
+                        </div>
+                        <input type="range" id="ac-thick" min="4" max="16" step="2" value="10">
+                    </div>
+                </div>
+
+                <!-- 4. CONTROLLI FUOCO -->
+                <div id="ctrl-fuoco" class="ctrl-group hidden">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="fi-load">Carico d'Incendio Camino</label>
+                            <span class="slider-val" id="val-fi-load">450 MJ/m²</span>
+                        </div>
+                        <input type="range" id="fi-load" min="150" max="1200" step="25" value="450">
+                    </div>
+                    <div class="slider-group" style="margin-top:12px;">
+                        <div class="slider-head">
+                            <label for="fi-stop">Spessore Firestop Solaio</label>
+                            <span class="slider-val" id="val-fi-stop">100 mm</span>
+                        </div>
+                        <input type="range" id="fi-stop" min="20" max="200" step="10" value="100">
+                    </div>
+                </div>
+
+                <!-- 5. CONTROLLI SOSTENIBILITÀ -->
+                <div id="ctrl-sostenibilita" class="ctrl-group hidden">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="so-co2">Emissioni CO₂ Facciata</label>
+                            <span class="slider-val" id="val-so-co2">180 kg CO₂e/m²</span>
+                        </div>
+                        <input type="range" id="so-co2" min="80" max="600" step="10" value="180">
+                    </div>
+                </div>
+
+                <!-- 6. CONTROLLI BLAST -->
+                <div id="ctrl-blast" class="ctrl-group hidden">
+                    <div class="slider-group">
+                        <div class="slider-head">
+                            <label for="bl-tnt">Carico Esplosivo Fuochi</label>
+                            <span class="slider-val" id="val-bl-tnt">12 kg TNT eq.</span>
+                        </div>
+                        <input type="range" id="bl-tnt" min="1" max="50" step="1" value="12">
+                    </div>
+                </div>
+
+                <!-- BARRA SOGLIA / METER -->
+                <div class="meter-card">
+                    <div class="meter-top">
+                        <span id="meter-label">INDICE VENTO / SPESSORE</span>
+                        <strong id="meter-value">0.13 / 0.22</strong>
+                    </div>
+                    <div class="meter-track">
+                        <div class="meter-fill" id="meter-fill"></div>
+                        <div class="meter-limit-line" id="meter-limit" style="left: 65%;"></div>
+                    </div>
+                </div>
+
+                <!-- KPI NUMERICI -->
+                <div class="kpi-row">
+                    <div class="kpi-item">
+                        <div class="kpi-lbl" id="kpi1-lbl">RAPPORTO</div>
+                        <div class="kpi-num" id="kpi1-val">0.13 kPa/mm</div>
+                    </div>
+                    <div class="kpi-item">
+                        <div class="kpi-lbl" id="kpi2-lbl">LIMITE TARGET</div>
+                        <div class="kpi-num" id="kpi2-val">≤ 0.22 kPa/mm</div>
+                    </div>
+                </div>
+
+                <!-- PULSANTE RESET / REPLAY -->
+                <button class="action-btn" id="btn-action" onclick="handleActionBtn()">
+                    ↺ Ripristina Parametri
+                </button>
+            </aside>
+        </div>
+
+        <footer>
+            S.A.N.T.A. FAÇADE LAB — Sezione Architettonica Interattiva per Ingegneri Facciatisti 🎄🏗️
+        </footer>
+    </div>
+
+    <script>
+        /* =================================================================
+         * MOTORE CANVAS 2D & STATO SIMULAZIONE
+         * Sistema di coordinate logico fisso: 800 x 500 (scalato HDPI)
+         * ================================================================= */
+        const W = 800, H = 500;
+        const canvas = document.getElementById('scene-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Geometria fissa della sezione architettonica
+        const FACADE_X = 330;      // Asse del vetrocamera
+        const UPPER_SLAB_Y = 95;   // Intradosso solaio superiore (spessore 36px -> 95..131)
+        const SLAB_THICK = 36;
+        const LOWER_SLAB_Y = 425;  // Estradosso solaio inferiore (pavimento elfo)
+
+        let activeMod = 'strutturale';
+        let t = 0;
+        let lastTime = 0;
+
+        // Parametri utente
+        const params = {
+            stWind: 1.0, stThick: 8,
+            thUval: 1.1,
+            acDb: 82, acThick: 10,
+            fiLoad: 450, fiStop: 100,
+            soCo2: 180,
+            blTnt: 12
+        };
+
+        // Stati dinamici animazioni
+        let snowParticles = [];
+        let glassShards = [];
+        let stBroken = false;
+        let elfJumpVel = 0, elfJumpY = 0;
+
+        // Stati Fuoco & Babbo Natale
+        let fireParticles = [];
+        let santaDescend = 0; // 0 = nascosto sopra, 1 = sceso arrabbiato
+
+        // Stati Blast & Fuochi d'artificio
+        let blastTriggered = false;
+        let blastTimer = 0;
+        let blastExploded = false;
+        let screenShake = 0;
+        let rockets = [];
+        let sparks = [];
+
+        // Inizializzazione particelle neve
+        function initSnow() {
+            snowParticles = [];
+            for (let i = 0; i < 160; i++) {
+                snowParticles.push({
+                    x: Math.random() * FACADE_X,
+                    y: Math.random() * LOWER_SLAB_Y,
+                    r: 1.2 + Math.random() * 2.5,
+                    vy: 0.8 + Math.random() * 1.4,
+                    vx: 0.5 + Math.random() * 1.2
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+        }
+
+        /* =================================================================
+         * GESTIONE MODULI & CONTROLLI UI
+         * ================================================================= */
+        const MOD_TITLES = {
+            strutturale: '01 // STRUTTURALE: VENTO & VETROCAMERA',
+            termico: '02 // TERMICO: TRASMITTANZA U-VALUE',
+            acustico: '03 // ACUSTICO: RENNA & ISOLAMENTO',
+            fuoco: '04 // FUOCO: CAMINO & FIRESTOP SOLAIO',
+            sostenibilita: '05 // SOSTENIBILITÀ: EMISSIONI CO₂',
+            blast: '06 // BLAST: BABBO NATALE & FUOCHI D\'ARTIFICIO'
+        };
+
+        function setModule(mod) {
+            activeMod = mod;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + mod).classList.add('active');
+
+            document.querySelectorAll('.ctrl-group').forEach(g => g.classList.add('hidden'));
+            document.getElementById('ctrl-' + mod).classList.remove('hidden');
+
+            document.getElementById('canvas-mod-title').textContent = MOD_TITLES[mod];
+
+            const btn = document.getElementById('btn-action');
+            if (mod === 'blast') {
+                btn.textContent = '🎆 Riaccendi / Ripeti Test';
+                btn.className = 'action-btn danger';
+                resetBlastState();
+            } else {
+                btn.textContent = '↺ Ripristina Valori Sicuri';
+                btn.className = 'action-btn';
+            }
+
+            stBroken = false;
+            glassShards = [];
+            updateLogic();
+        }
+
+        function handleActionBtn() {
+            if (activeMod === 'blast') {
+                resetBlastState();
+                if (params.blTnt > 20) launchBlastSequence();
+            } else if (activeMod === 'strutturale') {
+                document.getElementById('st-wind').value = 1.0;
+                document.getElementById('st-thick').value = 8;
+                stBroken = false; glassShards = [];
+            } else if (activeMod === 'termico') {
+                document.getElementById('th-uval').value = 1.1;
+            } else if (activeMod === 'acustico') {
+                document.getElementById('ac-db').value = 82;
+                document.getElementById('ac-thick').value = 10;
+            } else if (activeMod === 'fuoco') {
+                document.getElementById('fi-load').value = 450;
+                document.getElementById('fi-stop').value = 100;
+            } else if (activeMod === 'sostenibilita') {
+                document.getElementById('so-co2').value = 180;
+            }
+            syncSliders();
+        }
+
+        function resetBlastState() {
+            blastTriggered = false;
+            blastExploded = false;
+            blastTimer = 0;
+            screenShake = 0;
+            rockets = [];
+            sparks = [];
+            glassShards = [];
+        }
+
+        function launchBlastSequence() {
+            blastTriggered = true;
+            blastExploded = false;
+            blastTimer = 0;
+            rockets = [
+                { x: 155, y: 365, vx: 3.8, vy: -2.4, color: '#ef4444' },
+                { x: 162, y: 360, vx: 4.2, vy: -1.8, color: '#f59e0b' },
+                { x: 150, y: 370, vx: 3.5, vy: -3.0, color: '#38bdf8' }
+            ];
+        }
+
+        function spawnGlassShards(violent = false) {
+            glassShards = [];
+            const count = violent ? 48 : 28;
+            for (let i = 0; i < count; i++) {
+                glassShards.push({
+                    x: FACADE_X + 6,
+                    y: 145 + Math.random() * 265,
+                    vx: violent ? (4 + Math.random() * 11) : (2 + Math.random() * 6),
+                    vy: (Math.random() - 0.5) * (violent ? 9 : 5),
+                    rot: Math.random() * Math.PI,
+                    vrot: (Math.random() - 0.5) * 0.3,
+                    size: 5 + Math.random() * 10
+                });
+            }
+        }
+
+        function syncSliders() {
+            params.stWind = parseFloat(document.getElementById('st-wind').value);
+            params.stThick = parseInt(document.getElementById('st-thick').value);
+            params.thUval = parseFloat(document.getElementById('th-uval').value);
+            params.acDb = parseInt(document.getElementById('ac-db').value);
+            params.acThick = parseInt(document.getElementById('ac-thick').value);
+            params.fiLoad = parseInt(document.getElementById('fi-load').value);
+            params.fiStop = parseInt(document.getElementById('fi-stop').value);
+            params.soCo2 = parseInt(document.getElementById('so-co2').value);
+            params.blTnt = parseInt(document.getElementById('bl-tnt').value);
+
+            document.getElementById('val-st-wind').textContent = params.stWind.toFixed(1) + ' kPa';
+            document.getElementById('val-st-thick').textContent = `${params.stThick}/16/${params.stThick} mm`;
+            document.getElementById('val-th-uval').textContent = params.thUval.toFixed(1) + ' W/m²K';
+            document.getElementById('val-ac-db').textContent = params.acDb + ' dB';
+            document.getElementById('val-ac-thick').textContent = `${params.acThick}/16/${params.acThick} mm`;
+            document.getElementById('val-fi-load').textContent = params.fiLoad + ' MJ/m²';
+            document.getElementById('val-fi-stop').textContent = params.fiStop + ' mm';
+            document.getElementById('val-so-co2').textContent = params.soCo2 + ' kg CO₂e/m²';
+            document.getElementById('val-bl-tnt').textContent = params.blTnt + ' kg TNT eq.';
+
+            updateLogic();
+        }
+
+        function setMeterUI(label, valStr, pct, limitPct, isCrit, kpi1L, kpi1V, kpi2L, kpi2V, badgeOk, badgeCrit) {
+            document.getElementById('meter-label').textContent = label;
+            document.getElementById('meter-value').textContent = valStr;
+            const fill = document.getElementById('meter-fill');
+            fill.style.width = Math.min(100, Math.max(4, pct)) + '%';
+            fill.style.backgroundColor = isCrit ? 'var(--crit)' : (pct > limitPct * 0.8 ? 'var(--warn)' : 'var(--ok)');
+            document.getElementById('meter-limit').style.left = limitPct + '%';
+
+            document.getElementById('kpi1-lbl').textContent = kpi1L;
+            document.getElementById('kpi1-val').textContent = kpi1V;
+            document.getElementById('kpi2-lbl').textContent = kpi2L;
+            document.getElementById('kpi2-val').textContent = kpi2V;
+
+            const badge = document.getElementById('status-badge');
+            badge.textContent = isCrit ? badgeCrit : badgeOk;
+            badge.className = 'status-pill' + (isCrit ? ' crit' : '');
+        }
+
+        function updateLogic() {
+            if (activeMod === 'strutturale') {
+                const ratio = params.stWind / params.stThick;
+                const limit = 0.22;
+                const crit = ratio > limit;
+                if (crit && !stBroken) {
+                    stBroken = true;
+                    elfJumpVel = -11;
+                    spawnGlassShards(false);
+                } else if (!crit && stBroken) {
+                    stBroken = false;
+                    glassShards = [];
+                }
+                setMeterUI(
+                    'RAPPORTO VENTO / SPESSORE',
+                    `${ratio.toFixed(2)} / ${limit}`,
+                    (ratio / 0.35) * 100, (limit / 0.35) * 100, crit,
+                    'RAPPORTO ATTUALE', ratio.toFixed(2) + ' kPa/mm',
+                    'SOGLIA ROTTURA', '> 0.22 kPa/mm',
+                    'OK — VETRO STABILE', 'CRITICO — VETRO ROTTO!'
+                );
+            } else if (activeMod === 'termico') {
+                const limit = 1.8;
+                const crit = params.thUval > limit;
+                const tsi = Math.max(-4, 21 - params.thUval * 3.8).toFixed(1);
+                setMeterUI(
+                    'TRASMITTANZA VETRO U_g',
+                    `${params.thUval.toFixed(1)} / ${limit} W/m²K`,
+                    (params.thUval / 5.8) * 100, (limit / 5.8) * 100, crit,
+                    'TEMP. INTERNA', tsi + ' °C',
+                    'TARGET COMFORT', '≤ 1.8 W/m²K',
+                    'OK — COMFORT TERMICO', 'CRITICO — GELO INTERNO!'
+                );
+            } else if (activeMod === 'acustico') {
+                const ratio = params.acDb / params.acThick;
+                const limit = 9.5;
+                const crit = ratio > limit;
+                const rw = 26 + params.acThick * 1.5;
+                const lint = Math.max(22, Math.round(params.acDb - rw));
+                setMeterUI(
+                    'RAPPORTO dB / SPESSORE',
+                    `${ratio.toFixed(1)} / ${limit}`,
+                    (ratio / 16) * 100, (limit / 16) * 100, crit,
+                    'RUMORE INTERNO', lint + ' dB(A)',
+                    'LIMITE RAPPORTO', '≤ 9.5 dB/mm',
+                    'OK — SILENZIO', 'CRITICO — TROPPO RUMORE!'
+                );
+            } else if (activeMod === 'fuoco') {
+                const ratio = params.fiLoad / params.fiStop;
+                const limit = 7.5;
+                const crit = ratio > limit;
+                setMeterUI(
+                    'RAPPORTO INCENDIO / FIRESTOP',
+                    `${ratio.toFixed(1)} / ${limit}`,
+                    (ratio / 14) * 100, (limit / 14) * 100, crit,
+                    'CARICO / FIRESTOP', ratio.toFixed(1),
+                    'SOGLIA PROPAGAZIONE', '≤ 7.5',
+                    'OK — FUOCO CONFINATO', 'CRITICO — PROPAGAZIONE!'
+                );
+            } else if (activeMod === 'sostenibilita') {
+                const limit = 250;
+                const crit = params.soCo2 > limit;
+                setMeterUI(
+                    'EMISSIONI EMBODIED CO₂',
+                    `${params.soCo2} / ${limit} kg/m²`,
+                    (params.soCo2 / 600) * 100, (limit / 600) * 100, crit,
+                    'IMPRONTA CARBONIO', params.soCo2 + ' kg/m²',
+                    'TARGET POLO NORD', '≤ 250 kg/m²',
+                    'OK — POLO NORD SALVO', 'CRITICO — SCIOGLIMENTO!'
+                );
+            } else if (activeMod === 'blast') {
+                const limit = 20;
+                const crit = params.blTnt > limit;
+                if (crit && !blastTriggered) {
+                    launchBlastSequence();
+                } else if (!crit && blastTriggered) {
+                    resetBlastState();
+                }
+                setMeterUI(
+                    'CARICO ESPLOSIVO TNT',
+                    `${params.blTnt} / ${limit} kg`,
+                    (params.blTnt / 50) * 100, (limit / 50) * 100, crit,
+                    'CARICA ATTUALE', params.blTnt + ' kg TNT',
+                    'TARGET RESISTENZA', '≤ 20 kg TNT',
+                    'OK — FACCIATA REGGE', 'CRITICO — ESPLOSIONE!'
+                );
+            }
+        }
+
+        document.querySelectorAll('input[type="range"]').forEach(el => {
+            el.addEventListener('input', syncSliders);
+        });
+
+        /* =================================================================
+         * HELPER DISEGNO: FUMETTI RESPONSIVE (MAI TAGLIATI SU MOBILE)
+         * ================================================================= */
+        function drawSpeechBubble(x, y, text, borderColor = '#38bdf8', bgColor = '#071221') {
+            ctx.save();
+            ctx.font = 'bold 13px system-ui, sans-serif';
+            const maxW = 230;
+            const words = text.split(' ');
+            const lines = [];
+            let cur = '';
+            for (const w of words) {
+                const test = cur ? cur + ' ' + w : w;
+                if (ctx.measureText(test).width > maxW - 20) {
+                    lines.push(cur);
+                    cur = w;
+                } else {
+                    cur = test;
+                }
+            }
+            if (cur) lines.push(cur);
+
+            const lineH = 17;
+            let bw = 0;
+            lines.forEach(l => bw = Math.max(bw, ctx.measureText(l).width));
+            bw += 24;
+            const bh = lines.length * lineH + 14;
+
+            // Clamp x per non uscire mai dal canvas
+            let bx = Math.max(12, Math.min(W - bw - 12, x - bw / 2));
+            let by = Math.max(10, y - bh - 12);
+
+            ctx.fillStyle = bgColor;
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Triangolino puntatore
+            const tailX = Math.max(bx + 14, Math.min(bx + bw - 14, x));
+            ctx.beginPath();
+            ctx.moveTo(tailX - 6, by + bh);
+            ctx.lineTo(tailX + 6, by + bh);
+            ctx.lineTo(tailX, by + bh + 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            lines.forEach((l, i) => {
+                ctx.fillText(l, bx + bw / 2, by + 15 + i * lineH);
+            });
+            ctx.restore();
+        }
+
+        /* =================================================================
+         * DISEGNO PERSONAGGI 2D (ELFO, RENNA, BABBO NATALE)
+         * ================================================================= */
+        function drawElf(x, y, mood) {
+            ctx.save();
+            let dx = 0, dy = 0;
+
+            if (mood === 'scared') {
+                dy = elfJumpY;
+            } else if (mood === 'cold') {
+                dx = Math.sin(t * 48) * 3.5;
+            } else if (mood === 'noise') {
+                dx = Math.sin(t * 16) * 2;
+            } else if (mood === 'celebrate') {
+                dy = -Math.abs(Math.sin(t * 7)) * 14;
+            } else if (mood === 'blown') {
+                dx = 35;
+                dy = 8;
+            }
+
+            ctx.translate(x + dx, y + dy);
+            if (mood === 'blown') ctx.rotate(0.28);
+
+            // Ombra a terra
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(0, 2 - dy, 22, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Gambe rosse + stivaletti
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-8, -32); ctx.lineTo(-10, -4); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(8, -32); ctx.lineTo(10, -4); ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.ellipse(-12, -2, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(12, -2, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Tunica verde da elfo
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.moveTo(-20, -28); ctx.lineTo(20, -28); ctx.lineTo(12, -74); ctx.lineTo(-12, -74);
+            ctx.closePath(); ctx.fill();
+            // Cintura
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(-16, -46, 32, 7);
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-5, -47, 10, 9);
+
+            // Braccia in base allo stato
+            ctx.strokeStyle = '#10b981'; ctx.lineWidth = 7;
+            if (mood === 'noise') {
+                // Mani sulle orecchie!
+                ctx.beginPath(); ctx.moveTo(-12, -68); ctx.lineTo(-28, -82); ctx.lineTo(-19, -92); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(12, -68); ctx.lineTo(28, -82); ctx.lineTo(19, -92); ctx.stroke();
+            } else if (mood === 'celebrate' || mood === 'scared') {
+                // Braccia alzate
+                ctx.beginPath(); ctx.moveTo(-12, -68); ctx.lineTo(-28, -102); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(12, -68); ctx.lineTo(28, -102); ctx.stroke();
+            } else if (mood === 'cold') {
+                // Si abbraccia dal freddo
+                ctx.beginPath(); ctx.moveTo(-12, -66); ctx.lineTo(10, -56); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(12, -66); ctx.lineTo(-10, -56); ctx.stroke();
+            } else {
+                // Rilassato / tazza calda
+                ctx.beginPath(); ctx.moveTo(-12, -68); ctx.lineTo(-22, -48); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(12, -68); ctx.lineTo(22, -52); ctx.stroke();
+                if (mood === 'cozy') {
+                    // Tazza di cioccolata calda
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(18, -58, 12, 13);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.moveTo(22, -62); ctx.quadraticCurveTo(25, -70, 21, -76); ctx.stroke();
+                }
+            }
+
+            // Orecchie a punta
+            ctx.fillStyle = mood === 'cold' ? '#bfdbfe' : '#fed7aa';
+            ctx.beginPath(); ctx.moveTo(-14, -92); ctx.lineTo(-27, -96); ctx.lineTo(-14, -85); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(14, -92); ctx.lineTo(27, -96); ctx.lineTo(14, -85); ctx.fill();
+
+            // Testa
+            ctx.beginPath(); ctx.arc(0, -90, 16, 0, Math.PI * 2); ctx.fill();
+
+            // Fuliggine se esploso
+            if (mood === 'blown') {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+                ctx.beginPath(); ctx.arc(-4, -88, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(6, -93, 5, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Guance bluastre se freddo
+            if (mood === 'cold') {
+                ctx.fillStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.beginPath(); ctx.arc(-8, -86, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(8, -86, 4, 0, Math.PI * 2); ctx.fill();
+                // Nuvoletta fiato ghiacciato
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.7)';
+                ctx.beginPath(); ctx.arc(-22 - Math.sin(t * 6) * 4, -82, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(-30 - Math.sin(t * 6) * 6, -84, 7, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Occhi & Bocca
+            ctx.fillStyle = '#0f172a';
+            const eyeR = (mood === 'scared' || mood === 'blown') ? 3.5 : 2.3;
+            ctx.beginPath(); ctx.arc(-6, -93, eyeR, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(6, -93, eyeR, 0, Math.PI * 2); ctx.fill();
+
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (mood === 'scared' || mood === 'blown') {
+                ctx.arc(0, -83, 5, 0, Math.PI * 2);
+            } else if (mood === 'sad' || mood === 'noise' || mood === 'cold') {
+                ctx.arc(0, -79, 5, Math.PI * 1.15, Math.PI * 1.85);
+            } else {
+                ctx.arc(0, -86, 5, 0.15 * Math.PI, 0.85 * Math.PI);
+            }
+            ctx.stroke();
+
+            // Cappello da Elfo (salta in aria se spaventato!)
+            const hatPop = mood === 'scared' ? -14 : 0;
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(-16, -101 + hatPop); ctx.lineTo(16, -101 + hatPop); ctx.lineTo(4, -132 + hatPop);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(-18, -104 + hatPop, 36, 6, 3); ctx.fill();
+            ctx.beginPath(); ctx.arc(4, -133 + hatPop, 5, 0, Math.PI * 2); ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawReindeer(x, y, intensity) {
+            ctx.save();
+            ctx.translate(x, y);
+            const roar = Math.abs(Math.sin(t * (5 + intensity * 8)));
+
+            // Zampe
+            ctx.strokeStyle = '#78350f'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-25, -35); ctx.lineTo(-28, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(-10, -35); ctx.lineTo(-8, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(15, -35); ctx.lineTo(12, 0); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(28, -35); ctx.lineTo(32, 0); ctx.stroke();
+
+            // Corpo
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath(); ctx.ellipse(0, -45, 38, 22, 0, 0, Math.PI * 2); ctx.fill();
+            // Codino
+            ctx.fillStyle = '#fef3c7';
+            ctx.beginPath(); ctx.arc(-38, -50, 7, 0, Math.PI * 2); ctx.fill();
+
+            // Collo & Testa rivolta a destra (verso la facciata)
+            ctx.fillStyle = '#92400e';
+            ctx.beginPath(); ctx.moveTo(20, -52); ctx.lineTo(42, -92); ctx.lineTo(54, -84); ctx.lineTo(36, -44); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(52, -92, 18, 13, 0.1, 0, Math.PI * 2); ctx.fill();
+
+            // Bocca aperta che bramisce!
+            ctx.fillStyle = '#7f1d1d';
+            ctx.beginPath(); ctx.ellipse(64, -86, 6 + roar * 5, 3 + roar * 6, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Naso rosso Rudolph
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(69, -95, 5, 0, Math.PI * 2); ctx.fill();
+            // Occhio
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(54, -97, 2.5, 0, Math.PI * 2); ctx.fill();
+
+            // Corna
+            ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(45, -104); ctx.lineTo(36, -128);
+            ctx.moveTo(41, -116); ctx.lineTo(52, -124);
+            ctx.moveTo(39, -122); ctx.lineTo(28, -126);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawSanta(x, y, mode) {
+            // mode: 'fireworks' (esterno) | 'burnt' (arrabbiato col sedere bruciacchiato!)
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Stivali neri
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-16, -12, 12, 12);
+            ctx.fillRect(4, -12, 12, 12);
+
+            // Corpo paffuto rosso
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.ellipse(0, -44, 28, 34, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Sedere bruciacchiato + fumo se mode === 'burnt'
+            if (mode === 'burnt') {
+                ctx.fillStyle = '#18181b';
+                ctx.beginPath(); ctx.ellipse(18, -32, 13, 15, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.arc(24, -30, 4 + Math.sin(t * 18) * 2, 0, Math.PI * 2); ctx.fill();
+                // Nuvolette di fumo dal sedere
+                for (let i = 0; i < 3; i++) {
+                    const sy = -36 - ((t * 35 + i * 16) % 45);
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                    ctx.beginPath(); ctx.arc(26 + Math.sin(t * 5 + i) * 5, sy, 6 + i * 2, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            // Cintura nera con fibbia oro
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(-27, -46, 54, 9);
+            ctx.fillStyle = '#fbbf24'; ctx.fillRect(-7, -48, 14, 13);
+
+            // Testa + Barba bianca
+            ctx.fillStyle = mode === 'burnt' ? '#fca5a5' : '#fed7aa';
+            ctx.beginPath(); ctx.arc(0, -86, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, -76, 15, 0, Math.PI); ctx.fill();
+
+            // Occhi & sopracciglia arrabbiate se burnt
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(-6, -88, 2.5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(6, -88, 2.5, 0, Math.PI * 2); ctx.fill();
+            if (mode === 'burnt') {
+                ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(-11, -94); ctx.lineTo(-2, -91); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(11, -94); ctx.lineTo(2, -91); ctx.stroke();
+            }
+
+            // Cappello Babbo Natale
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.moveTo(-16, -96); ctx.lineTo(16, -96); ctx.lineTo(-6, -124); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(-18, -100, 36, 7, 3); ctx.fill();
+            ctx.beginPath(); ctx.arc(-8, -125, 5, 0, Math.PI * 2); ctx.fill();
+
+            // Scatola Fuochi d'Artificio se mode === 'fireworks'
+            if (mode === 'fireworks') {
+                ctx.fillStyle = '#b91c1c';
+                ctx.fillRect(32, -36, 36, 36);
+                ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+                ctx.strokeRect(32, -36, 36, 36);
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = 'bold 9px monospace';
+                ctx.fillText('TNT', 41, -15);
+                // Razzetti che spuntano
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(38, -50, 5, 14);
+                ctx.fillStyle = '#f59e0b'; ctx.fillRect(48, -54, 5, 18);
+                ctx.fillStyle = '#22c55e'; ctx.fillRect(58, -48, 5, 12);
+            }
+
+            ctx.restore();
+        }
+
+        /* =================================================================
+         * DISEGNO SEZIONE ARCHITETTONICA COMUNE (SOLAI, VETROCAMERA, FIRESTOP)
+         * ================================================================= */
+        function drawArchitecturalSection(glassThicknessMm, flexPx, broken, firestopMm, frostAlpha) {
+            // 1. Sfondo Esterno vs Interno
+            if (activeMod === 'sostenibilita') {
+                // Cielo Polo Nord dinamico (Aurora -> Foschia calda)
+                const meltRatio = Math.max(0, Math.min(1, (params.soCo2 - 80) / 520));
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, LOWER_SLAB_Y);
+                if (meltRatio < 0.35) {
+                    skyGrad.addColorStop(0, '#042f2e');
+                    skyGrad.addColorStop(0.45, '#0c4a6e');
+                    skyGrad.addColorStop(1, '#082f49');
+                } else {
+                    skyGrad.addColorStop(0, '#451a03');
+                    skyGrad.addColorStop(0.5, '#7c2d12');
+                    skyGrad.addColorStop(1, '#1e293b');
+                }
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, FACADE_X, H);
+
+                // Aurora boreale a bassa CO2
+                if (params.soCo2 <= 250) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+                    ctx.lineWidth = 18;
+                    ctx.beginPath();
+                    ctx.moveTo(10, 80 + Math.sin(t * 2) * 12);
+                    ctx.quadraticCurveTo(150, 40 + Math.cos(t * 1.5) * 18, FACADE_X - 20, 95);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Mare & Ghiacciai che si sciolgono
+                const iceH = Math.max(12, 130 * (1 - meltRatio * 0.85));
+                ctx.fillStyle = '#0284c7';
+                ctx.fillRect(0, LOWER_SLAB_Y - 25, FACADE_X, 95);
+                // Iceberg
+                ctx.fillStyle = '#e0f2fe';
+                ctx.beginPath();
+                ctx.moveTo(25, LOWER_SLAB_Y - 20);
+                ctx.lineTo(85, LOWER_SLAB_Y - 20 - iceH);
+                ctx.lineTo(155, LOWER_SLAB_Y - 20 - iceH * 0.65);
+                ctx.lineTo(220, LOWER_SLAB_Y - 20 - iceH * 0.9);
+                ctx.lineTo(295, LOWER_SLAB_Y - 20);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // Cielo notturno invernale CAD
+                const extGrad = ctx.createLinearGradient(0, 0, 0, H);
+                extGrad.addColorStop(0, '#040d1a');
+                extGrad.addColorStop(1, '#0b1e36');
+                ctx.fillStyle = extGrad;
+                ctx.fillRect(0, 0, FACADE_X, H);
+                // Terreno innevato esterno
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(0, LOWER_SLAB_Y, FACADE_X, H - LOWER_SLAB_Y);
+            }
+
+            // Sfondo Interno (stanza Elfo + piano superiore Babbo Natale)
+            const intWarm = (activeMod === 'termico' && params.thUval <= 1.8) || activeMod === 'fuoco';
+            ctx.fillStyle = intWarm ? '#1b1926' : '#0f1f38';
+            ctx.fillRect(FACADE_X, 0, W - FACADE_X, H);
+
+            // Griglia tecnica leggera
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+            ctx.lineWidth = 1;
+            for (let gx = 0; gx < W; gx += 40) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+            }
+            for (let gy = 0; gy < H; gy += 40) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+            }
+
+            // 2. SOLAIO SUPERIORE & INFERIORE (Calcestruzzo armato con tratteggio)
+            const slabStartX = FACADE_X + 42; // Spazio per il giunto Firestop!
+            ctx.fillStyle = '#475569';
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+
+            // Solaio Superiore
+            ctx.fillRect(slabStartX, UPPER_SLAB_Y, W - slabStartX, SLAB_THICK);
+            ctx.strokeRect(slabStartX, UPPER_SLAB_Y, W - slabStartX, SLAB_THICK);
+            // Solaio Inferiore
+            ctx.fillRect(FACADE_X, LOWER_SLAB_Y, W - FACADE_X, H - LOWER_SLAB_Y);
+            ctx.strokeRect(FACADE_X, LOWER_SLAB_Y, W - FACADE_X, H - LOWER_SLAB_Y);
+
+            // Tratteggio diagonale calcestruzzo
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.2)';
+            ctx.lineWidth = 1;
+            for (let x = slabStartX + 10; x < W; x += 24) {
+                ctx.beginPath(); ctx.moveTo(x, UPPER_SLAB_Y); ctx.lineTo(x - 16, UPPER_SLAB_Y + SLAB_THICK); ctx.stroke();
+            }
+
+            // 3. GIUNTO FIRESTOP (tra facciata e bordo solaio superiore)
+            // Spessore visivo proporzionale a firestopMm (20..200mm -> 10..42px)
+            const fsW = 38;
+            const fsH = Math.max(8, (firestopMm / 200) * SLAB_THICK);
+            const fsY = UPPER_SLAB_Y + (SLAB_THICK - fsH) / 2;
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(FACADE_X + 4, fsY, fsW, fsH);
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(FACADE_X + 4, fsY, fsW, fsH);
+
+            // 4. TELAI ALLUMINIO (Traverso superiore e inferiore)
+            ctx.fillStyle = '#64748b';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(FACADE_X - 18, UPPER_SLAB_Y + SLAB_THICK, 36, 14);
+            ctx.strokeRect(FACADE_X - 18, UPPER_SLAB_Y + SLAB_THICK, 36, 14);
+            ctx.fillRect(FACADE_X - 18, LOWER_SLAB_Y - 14, 36, 14);
+            ctx.strokeRect(FACADE_X - 18, LOWER_SLAB_Y - 14, 36, 14);
+
+            // 5. VETROCAMERA TUTTA ALTEZZA (2 lastre con spessore dinamico!)
+            const glassTop = UPPER_SLAB_Y + SLAB_THICK + 14;
+            const glassBot = LOWER_SLAB_Y - 14;
+            const paneW = Math.max(3, glassThicknessMm * 0.72); // 4mm -> ~3px, 16mm -> ~11.5px
+            const cavityW = 10;
+
+            if (!broken) {
+                // Disegna le 2 lastre con eventuale flessione elastica da vento
+                const drawPane = (offsetX, color) => {
+                    ctx.fillStyle = color;
+                    ctx.strokeStyle = '#7dd3fc';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(FACADE_X + offsetX, glassTop);
+                    ctx.quadraticCurveTo(FACADE_X + offsetX + flexPx, (glassTop + glassBot) / 2, FACADE_X + offsetX, glassBot);
+                    ctx.lineTo(FACADE_X + offsetX + paneW, glassBot);
+                    ctx.quadraticCurveTo(FACADE_X + offsetX + paneW + flexPx, (glassTop + glassBot) / 2, FACADE_X + offsetX + paneW, glassTop);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                };
+                drawPane(-cavityW / 2 - paneW, 'rgba(56, 189, 248, 0.38)');
+                drawPane(cavityW / 2, 'rgba(125, 211, 252, 0.45)');
+
+                // Brina / condensa sul lato interno (Termico)
+                if (frostAlpha > 0) {
+                    ctx.fillStyle = `rgba(224, 242, 254, ${frostAlpha})`;
+                    ctx.fillRect(FACADE_X + cavityW / 2 + paneW, glassTop, 5, glassBot - glassTop);
+                }
+            } else {
+                // Monconi di vetro rotto sui bordi
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.6)';
+                ctx.beginPath();
+                ctx.moveTo(FACADE_X - 8, glassTop); ctx.lineTo(FACADE_X + 10, glassTop);
+                ctx.lineTo(FACADE_X + 2, glassTop + 26); ctx.closePath(); ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(FACADE_X - 8, glassBot); ctx.lineTo(FACADE_X + 10, glassBot);
+                ctx.lineTo(FACADE_X - 2, glassBot - 24); ctx.closePath(); ctx.fill();
+            }
+
+            // 6. QUOTE & CALLOUT TECNICI CAD
+            ctx.save();
+            ctx.font = 'bold 11px ui-monospace, monospace';
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillText('ESTERNO', 16, 26);
+            ctx.fillStyle = '#22c55e';
+            ctx.fillText('INTERNO (ELFO)', FACADE_X + 20, 26);
+
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('SOLAIO SUPERIORE', slabStartX + 16, UPPER_SLAB_Y + 22);
+            ctx.fillText('SOLAIO INFERIORE', FACADE_X + 20, LOWER_SLAB_Y + 24);
+
+            // Callout Firestop
+            ctx.fillStyle = '#fbbf24';
+            ctx.fillText(`FIRESTOP (${firestopMm}mm)`, FACADE_X - 118, UPPER_SLAB_Y + 22);
+            ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(FACADE_X - 6, UPPER_SLAB_Y + 18); ctx.lineTo(FACADE_X + 8, UPPER_SLAB_Y + 18); ctx.stroke();
+
+            // Callout Vetrocamera
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillText(`VETROCAMERA ${glassThicknessMm}/16/${glassThicknessMm} mm`, FACADE_X - 175, glassBot - 8);
+            ctx.restore();
+        }
+
+        /* =================================================================
+         * LOOP DI RENDERING PRINCIPALE
+         * ================================================================= */
+        function render(ts) {
+            const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+            lastTime = ts;
+            t += dt;
+
+            // Fisica salto elfo (Strutturale)
+            if (elfJumpY < 0 || elfJumpVel < 0) {
+                elfJumpY += elfJumpVel;
+                elfJumpVel += 0.65;
+                if (elfJumpY > 0) { elfJumpY = 0; elfJumpVel = 0; }
+            }
+
+            ctx.save();
+            const scaleX = canvas.width / W;
+            const scaleY = canvas.height / H;
+            ctx.scale(scaleX, scaleY);
+
+            // Screen shake su esplosione Blast
+            if (screenShake > 0.2) {
+                ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+                screenShake *= 0.9;
+            }
+
+            // Determina spessore vetro, flessione, rottura e firestop del modulo attivo
+            let gThick = 8, flexPx = 0, broken = false, fsMm = 100, frostAlpha = 0;
+            if (activeMod === 'strutturale') {
+                gThick = params.stThick;
+                broken = stBroken;
+                flexPx = broken ? 0 : (params.stWind / params.stThick) * 32 + Math.sin(t * 10) * 1.5;
+            } else if (activeMod === 'termico') {
+                frostAlpha = params.thUval > 1.8 ? Math.min(0.85, (params.thUval - 1.8) * 0.25) : 0;
+            } else if (activeMod === 'acustico') {
+                gThick = params.acThick;
+            } else if (activeMod === 'fuoco') {
+                fsMm = params.fiStop;
+            } else if (activeMod === 'blast') {
+                broken = blastExploded;
+            }
+
+            // Disegna la sezione architettonica di base
+            drawArchitecturalSection(gThick, flexPx, broken, fsMm, frostAlpha);
+
+            // =============================================================
+            // EFFETTI E PERSONAGGI SPECIFICI PER OGNI MODULO
+            // =============================================================
+            if (activeMod === 'strutturale') {
+                // Bufera di neve proporzionale al vento
+                const windFactor = params.stWind;
+                ctx.fillStyle = '#e0f2fe';
+                snowParticles.forEach(p => {
+                    p.x += (1.5 + windFactor * 4.5) * p.vx;
+                    p.y += p.vy * (0.6 + windFactor * 0.3);
+                    const maxX = stBroken ? W : FACADE_X - 12;
+                    if (p.x > maxX) { p.x = -5; p.y = Math.random() * LOWER_SLAB_Y; }
+                    if (p.y > LOWER_SLAB_Y) { p.y = 0; p.x = Math.random() * FACADE_X; }
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // Scie vento orizzontali
+                ctx.strokeStyle = `rgba(186, 230, 253, ${0.15 + windFactor * 0.12})`;
+                ctx.lineWidth = 1.8;
+                for (let i = 0; i < 6; i++) {
+                    const lx = ((t * (180 + windFactor * 220) + i * 90) % (FACADE_X - 20));
+                    const ly = 150 + i * 44;
+                    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 40 + windFactor * 20, ly); ctx.stroke();
+                }
+
+                drawElf(560, LOWER_SLAB_Y, stBroken ? 'scared' : 'ok');
+                drawSpeechBubble(
+                    560, LOWER_SLAB_Y - 135,
+                    stBroken ? 'AAAH! Il vetro ha ceduto!' : 'Vetro stabile, bufera sotto controllo!',
+                    stBroken ? '#ef4444' : '#22c55e'
+                );
+            }
+
+            else if (activeMod === 'termico') {
+                // Neve leggera esterna
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.7)';
+                snowParticles.slice(0, 70).forEach(p => {
+                    p.y += p.vy * 0.8;
+                    if (p.y > LOWER_SLAB_Y) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+                });
+
+                // Frecce fredde blu che attraversano il vetro se U > 1.8
+                const cold = params.thUval > 1.8;
+                if (cold) {
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                    for (let i = 0; i < 4; i++) {
+                        const ax = FACADE_X + 20 + ((t * 55 + i * 35) % 130);
+                        const ay = 190 + i * 55;
+                        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax + 24, ay); ctx.stroke();
+                    }
+                }
+
+                // Termometro interno sulla parete destra
+                const tx = 735, ty = 210, th = 140;
+                ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(tx - 8, ty, 16, th, 8); ctx.fill(); ctx.stroke();
+                const fillH = Math.max(15, th * (1 - (params.thUval - 0.5) / 6.0));
+                ctx.fillStyle = cold ? '#38bdf8' : '#ef4444';
+                ctx.beginPath(); ctx.roundRect(tx - 5, ty + th - fillH, 10, fillH, 5); ctx.fill();
+                ctx.beginPath(); ctx.arc(tx, ty + th + 4, 12, 0, Math.PI * 2); ctx.fill();
+
+                drawElf(560, LOWER_SLAB_Y, cold ? 'cold' : 'cozy');
+                drawSpeechBubble(
+                    560, LOWER_SLAB_Y - 135,
+                    cold ? 'Brrr! Si congela qui dentro!' : 'Comfort termico perfetto!',
+                    cold ? '#38bdf8' : '#22c55e'
+                );
+            }
+
+            else if (activeMod === 'acustico') {
+                const intensity = (params.acDb - 60) / 55;
+                const loud = (params.acDb / params.acThick) > 9.5;
+                drawReindeer(155, LOWER_SLAB_Y, intensity);
+
+                // Onde sonore dalla bocca della renna
+                for (let i = 0; i < 5; i++) {
+                    const r = ((t * (120 + intensity * 140) + i * 45) % 240);
+                    ctx.strokeStyle = `rgba(245, 158, 11, ${Math.max(0, 1 - r / 240)})`;
+                    ctx.lineWidth = 2.5 + intensity * 2;
+                    ctx.beginPath(); ctx.arc(225, LOWER_SLAB_Y - 88, r, -0.55, 0.55); ctx.stroke();
+                }
+
+                // Onde trasmesse dentro la stanza
+                if (loud) {
+                    for (let i = 0; i < 4; i++) {
+                        const r = ((t * 160 + i * 50) % 220);
+                        ctx.strokeStyle = `rgba(239, 68, 68, ${Math.max(0, 0.85 - r / 220)})`;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(FACADE_X + 18, LOWER_SLAB_Y - 95, r, -0.5, 0.5); ctx.stroke();
+                    }
+                }
+
+                drawElf(575, LOWER_SLAB_Y, loud ? 'noise' : 'ok');
+                drawSpeechBubble(
+                    575, LOWER_SLAB_Y - 135,
+                    loud ? 'Basta rumore! Questa renna mi spacca i timpani!' : 'Silenzio perfetto, si lavora bene!',
+                    loud ? '#ef4444' : '#22c55e'
+                );
+            }
+
+            else if (activeMod === 'fuoco') {
+                const breach = (params.fiLoad / params.fiStop) > 7.5;
+                const fireScale = 0.4 + (params.fiLoad - 150) / 1050;
+
+                // Camino interno a destra
+                const cx = 675, cy = LOWER_SLAB_Y;
+                ctx.fillStyle = '#7f1d1d'; ctx.fillRect(cx - 48, cy - 95, 96, 95);
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.roundRect(cx - 30, cy - 68, 60, 68, [26, 26, 0, 0]); ctx.fill();
+                ctx.fillStyle = '#991b1b'; ctx.fillRect(cx - 56, cy - 103, 112, 10);
+
+                // Fiamme nel camino
+                for (let i = 0; i < 5; i++) {
+                    const fx = cx - 18 + i * 9;
+                    const fh = (22 + Math.sin(t * 14 + i * 2) * 8) * fireScale * 1.4;
+                    ctx.fillStyle = i % 2 === 0 ? '#f97316' : '#facc15';
+                    ctx.beginPath(); ctx.moveTo(fx - 8, cy - 4); ctx.lineTo(fx + 8, cy - 4); ctx.lineTo(fx, cy - 4 - fh); ctx.fill();
+                }
+
+                // Propagazione fuoco al piano superiore attraverso il firestop!
+                if (breach) {
+                    santaDescend = Math.min(1, santaDescend + dt * 1.8);
+                    // Fiamme e fumo che passano nel giunto
+                    for (let i = 0; i < 6; i++) {
+                        const fy = UPPER_SLAB_Y - ((t * 50 + i * 18) % 65);
+                        ctx.fillStyle = i % 2 === 0 ? 'rgba(239, 68, 68, 0.85)' : 'rgba(251, 191, 36, 0.8)';
+                        ctx.beginPath(); ctx.arc(FACADE_X + 22 + Math.sin(t * 10 + i) * 8, fy, 10 + i * 1.5, 0, Math.PI * 2); ctx.fill();
+                    }
+                    // Babbo Natale scende arrabbiato col sedere bruciacchiato!
+                    const santaY = UPPER_SLAB_Y + santaDescend * (LOWER_SLAB_Y - UPPER_SLAB_Y);
+                    drawSanta(465, santaY, 'burnt');
+                    if (santaDescend > 0.7) {
+                        drawSpeechBubble(465, santaY - 135, 'Ahi! Mi hai bruciato i pantaloni! Chi ha progettato questo firestop?!', '#ef4444');
+                    }
+                    drawElf(585, LOWER_SLAB_Y, 'scared');
+                } else {
+                    santaDescend = 0;
+                    drawElf(535, LOWER_SLAB_Y, 'cozy');
+                    drawSpeechBubble(535, LOWER_SLAB_Y - 135, 'Fuoco confinato, Babbo Natale al sicuro di sopra!', '#22c55e');
+                }
+            }
+
+            else if (activeMod === 'sostenibilita') {
+                const safe = params.soCo2 <= 250;
+                drawElf(560, LOWER_SLAB_Y, safe ? 'celebrate' : 'sad');
+                drawSpeechBubble(
+                    560, LOWER_SLAB_Y - 140,
+                    safe ? 'Evviva, il Polo Nord è salvo!' : 'Oh no, il Polo Nord si scioglie!',
+                    safe ? '#22c55e' : '#ef4444'
+                );
+            }
+
+            else if (activeMod === 'blast') {
+                drawSanta(115, LOWER_SLAB_Y, 'fireworks');
+
+                if (params.blTnt <= 20) {
+                    // Piccoli fuochi festivi innocui in cielo
+                    const fx = 180 + Math.sin(t * 2) * 40, fy = 120 + Math.cos(t * 3) * 20;
+                    for (let i = 0; i < 8; i++) {
+                        const a = (i / 8) * Math.PI * 2 + t;
+                        const r = (t * 45) % 38;
+                        ctx.fillStyle = ['#f59e0b', '#38bdf8', '#22c55e', '#ef4444'][i % 4];
+                        ctx.beginPath(); ctx.arc(fx + Math.cos(a) * r, fy + Math.sin(a) * r, 3, 0, Math.PI * 2); ctx.fill();
+                    }
+                    drawElf(560, LOWER_SLAB_Y, 'celebrate');
+                    drawSpeechBubble(560, LOWER_SLAB_Y - 140, 'Che belli i fuochi! La facciata regge!', '#22c55e');
+                } else {
+                    // Sequenza razzi -> impatto -> esplosione facciata!
+                    blastTimer += dt;
+                    rockets.forEach(rk => {
+                        rk.x += rk.vx * 1.6;
+                        rk.y += rk.vy * 0.6;
+                        ctx.fillStyle = rk.color;
+                        ctx.beginPath(); ctx.arc(rk.x, rk.y, 5, 0, Math.PI * 2); ctx.fill();
+                        if (rk.x >= FACADE_X - 5 && !blastExploded) {
+                            blastExploded = true;
+                            screenShake = 18;
+                            spawnGlassShards(true);
+                            for (let k = 0; k < 45; k++) {
+                                const a = Math.random() * Math.PI * 2;
+                                const sp = 2 + Math.random() * 9;
+                                sparks.push({
+                                    x: FACADE_X, y: 260,
+                                    vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                                    life: 1, color: ['#ef4444', '#f59e0b', '#fef08a', '#38bdf8'][k % 4]
+                                });
+                            }
+                        }
+                    });
+                    if (blastExploded) {
+                        rockets = [];
+                        // Onda d'urto circolare
+                        if (blastTimer < 1.5) {
+                            const sr = (blastTimer - 0.5) * 420;
+                            if (sr > 0) {
+                                ctx.strokeStyle = `rgba(251, 191, 36, ${Math.max(0, 1 - sr / 360)})`;
+                                ctx.lineWidth = 6;
+                                ctx.beginPath(); ctx.arc(FACADE_X, 260, sr, 0, Math.PI * 2); ctx.stroke();
+                            }
+                        }
+                        sparks.forEach(sp => {
+                            sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.15; sp.life -= 0.02;
+                            if (sp.life > 0) {
+                                ctx.fillStyle = sp.color;
+                                ctx.globalAlpha = sp.life;
+                                ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2); ctx.fill();
+                                ctx.globalAlpha = 1;
+                            }
+                        });
+                    }
+                    drawElf(560, LOWER_SLAB_Y, blastExploded ? 'blown' : 'scared');
+                    drawSpeechBubble(
+                        560, LOWER_SLAB_Y - 135,
+                        blastExploded ? 'BOOM! Babbo Natale, troppa polvere da sparo!' : 'Attenzione ai fuochi!!',
+                        '#ef4444'
+                    );
+                }
+            }
+
+            // Schegge di vetro volanti (Strutturale o Blast)
+            if (glassShards.length > 0) {
+                ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+                glassShards.forEach(s => {
+                    s.x += s.vx; s.y += s.vy; s.vy += 0.25; s.rot += s.vrot;
+                    if (s.y > LOWER_SLAB_Y - 4) { s.y = LOWER_SLAB_Y - 4; s.vx *= 0.6; s.vy = 0; }
+                    ctx.save();
+                    ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+                    ctx.beginPath(); ctx.moveTo(-s.size, 0); ctx.lineTo(s.size, -s.size * 0.5); ctx.lineTo(0, s.size * 0.7); ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                });
+            }
+
+            ctx.restore();
+            requestAnimationFrame(render);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            initSnow();
+            syncSliders();
+            setModule('strutturale');
+            requestAnimationFrame(render);
+        };
+    </script>
+</body>
+</html>
